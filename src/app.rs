@@ -33,7 +33,7 @@ pub const HELP_ITEMS: [(&str, &str); 12] = [
     ("P", "blank padding on save"),
     ("Esc", "menu: save / load / quit"),
     ("?", "show/hide this help"),
-    ("Ctrl+C / Ctrl+Q", "quit without saving"),
+    ("Ctrl+C", "quit without saving"),
 ];
 
 /// Save format.
@@ -175,10 +175,6 @@ impl App {
     fn on_key_editing(&mut self, code: KeyCode, mods: KeyModifiers) {
         // Quit without saving.
         if code == KeyCode::Char('c') && mods.contains(KeyModifiers::CONTROL) {
-            self.should_quit = true;
-            return;
-        }
-        if code == KeyCode::Char('q') && mods.contains(KeyModifiers::CONTROL) {
             self.should_quit = true;
             return;
         }
