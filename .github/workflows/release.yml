@@ -46,8 +46,8 @@ jobs:
       - name: Package
         run: |
           mkdir dist
-          tar -czf "dist/slicy-drawer-${GITHUB_REF_NAME}-x86_64-linux.tar.gz" -C target/release slicy-drawer
-          (cd dist && sha256sum --binary *.tar.gz > checksums.txt)
+          cp target/release/slicy-drawer "dist/slicy-drawer-${GITHUB_REF_NAME}-x86_64-linux"
+          (cd dist && sha256sum --binary * > checksums.txt)
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
