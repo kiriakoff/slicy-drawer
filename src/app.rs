@@ -15,25 +15,25 @@ const MARGIN_X: i64 = 10;
 const MARGIN_Y: i64 = 5;
 
 /// Esc menu entries; focus moves with arrows.
-pub const MENU_ITEMS: [&str; 4] = ["Сохранить", "Загрузить", "Выход без сохранения", "Отмена"];
+pub const MENU_ITEMS: [&str; 4] = ["Save", "Load", "Quit without saving", "Cancel"];
 
 /// Save-format dialog entries.
-pub const FORMAT_ITEMS: [&str; 2] = ["ANSI — цветной текст", "Fastfetch — JSON для конфига"];
+pub const FORMAT_ITEMS: [&str; 2] = ["ANSI — colored text", "Fastfetch — JSON for config"];
 
 /// Help card lines (`?`) — the only place bindings are described.
 pub const HELP_ITEMS: [(&str, &str); 12] = [
-    ("←↑↓→", "курсор"),
-    ("Shift+←↑↓→", "прыжок на треть экрана"),
-    ("Q / Z", "левый срез −1 / +1"),
-    ("E / C", "правый срез −1 / +1"),
-    ("S", "инвертировать базовую линию"),
-    ("R", "сброс глифа под курсором"),
-    ("G", "цвет: свой RGB + палитра арта"),
-    ("F", "покрасить символ под курсором"),
-    ("P", "паддинг пустых полей при сохранении"),
-    ("Esc", "меню: сохранить / загрузить / выход"),
-    ("?", "показать/скрыть эту справку"),
-    ("Ctrl+C / Ctrl+Q", "выход без сохранения"),
+    ("←↑↓→", "move the cursor"),
+    ("Shift+←↑↓→", "jump by a third of the screen"),
+    ("Q / Z", "left slice −1 / +1"),
+    ("E / C", "right slice −1 / +1"),
+    ("S", "flip the baseline"),
+    ("R", "reset the glyph under the cursor"),
+    ("G", "color: custom RGB + art palette"),
+    ("F", "paint the glyph under the cursor"),
+    ("P", "blank padding on save"),
+    ("Esc", "menu: save / load / quit"),
+    ("?", "show/hide this help"),
+    ("Ctrl+C / Ctrl+Q", "quit without saving"),
 ];
 
 /// Save format.
@@ -151,7 +151,7 @@ impl App {
             }
             Err(e) => {
                 self.file_name = path.to_string();
-                self.message = Some(format!("Не открылся ({e}), начинаю пустым: {path}"));
+                self.message = Some(format!("Failed to open ({e}), starting empty: {path}"));
             }
         }
         // Fresh sheet — padding back to zeros.
@@ -273,7 +273,7 @@ impl App {
             KeyCode::Enter => {
                 let name = self.name_input.value().trim().to_string();
                 if name.is_empty() {
-                    self.message = Some("Имя файла не может быть пустым".into());
+                    self.message = Some("Filename cannot be empty".into());
                     return;
                 }
                 match purpose {
@@ -286,12 +286,12 @@ impl App {
                         Ok(text) => {
                             self.sheet = Sheet::from_text(&text);
                             self.file_name = name.clone();
-                            self.message = Some(format!("Загружено: {name}"));
+                            self.message = Some(format!("Loaded: {name}"));
                             self.padding = Padding::default();
                             self.needs_center = true;
                             self.mode = Mode::Editing;
                         }
-                        Err(e) => self.message = Some(format!("Ошибка чтения: {e}")),
+                        Err(e) => self.message = Some(format!("Read error: {e}")),
                     },
                 }
             }
@@ -343,10 +343,10 @@ impl App {
         };
         match fs::write(&path, content) {
             Ok(()) => {
-                self.message = Some(format!("Сохранено ({}): {}", format.label(), path));
+                self.message = Some(format!("Saved ({}): {}", format.label(), path));
                 self.mode = Mode::Editing;
             }
-            Err(e) => self.message = Some(format!("Ошибка записи: {e}")),
+            Err(e) => self.message = Some(format!("Write error: {e}")),
         }
     }
 
@@ -372,11 +372,11 @@ impl App {
             KeyCode::Enter => match Rgb::parse(self.color_input.value().trim()) {
                 Some(rgb) => {
                     self.color = rgb;
-                    self.message = Some(format!("Цвет: {}", rgb.hex()));
+                    self.message = Some(format!("Color: {}", rgb.hex()));
                     self.mode = Mode::Editing;
                 }
                 None => {
-                    self.message = Some("Не похоже на RGB: попробуй 255,128,0 или #ff8000".into());
+                    self.message = Some("Not an RGB color: try 255,128,0 or #ff8000".into());
                 }
             },
             KeyCode::Esc => self.mode = Mode::Editing,
@@ -399,13 +399,11 @@ impl App {
             KeyCode::Enter => {
                 self.padding = draft;
                 self.message = Some(format!(
-                    "Паддинг: {} · итог {}×{}",
-                    Padding::SIDES
-                        .iter()
-                        .enumerate()
-                        .map(|(i, name)| format!("{} {}", name, draft.side(i)))
-                        .collect::<Vec<_>>()
-                        .join(", "),
+                    "Padding: left {}, top {}, right {}, bottom {} · size {}×{}",
+                    draft.left,
+                    draft.top,
+                    draft.right,
+                    draft.bottom,
                     self.sheet.padded_size(&draft).0,
                     self.sheet.padded_size(&draft).1
                 ));
@@ -582,7 +580,7 @@ mod tests {
         assert_eq!(app.file_name, "/nonexistent/slicy_drawer_test.txt");
         assert_eq!(app.sheet.size(), (0, 0));
         let message = app.message.expect("a message is expected");
-        assert!(message.contains("Не открылся"));
+        assert!(message.contains("Failed to open"));
     }
 
     /// No argument — nothing changes.

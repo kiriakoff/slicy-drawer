@@ -347,7 +347,7 @@ mod tests {
     #[test]
     fn from_text_parses_ansi() {
         let sheet = Sheet::from_text(
-            "\x1b[38;2;1;2;3m🭁\x1b[39m█\n\x1b[0m▐\r\n\x1b[1mДалее цвета не сбрасываются",
+            "\x1b[38;2;1;2;3m🭁\x1b[39m█\n\x1b[0m▐\r\n\x1b[1mAttributes do not reset colors",
         );
         assert_eq!(
             sheet.get((0, 0)),
@@ -358,7 +358,7 @@ mod tests {
         );
         assert_eq!(sheet.get((1, 0)), Some(CellData::new((true, 1, 1))));
         assert_eq!(sheet.get((0, 1)), Some(CellData::new((true, 5, 0))));
-        // ESC[1m — unknown attribute: color is kept; 'Д' is not a glyph.
+        // ESC[1m — unknown attribute: color is kept; 'A' is not a glyph.
         assert_eq!(sheet.get((0, 2)), None);
     }
 

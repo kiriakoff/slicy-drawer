@@ -126,7 +126,7 @@ fn draw_status(f: &mut Frame, app: &App, area: Rect) {
     // Right side: a status message, or the help hint.
     let right = match &app.message {
         Some(msg) => {
-            let style = if msg.starts_with("Ошибка") || msg.starts_with("Не похоже") {
+            let style = if msg.starts_with("Error") || msg.starts_with("Not") {
                 Style::new().fg(Color::Red)
             } else {
                 Style::new().fg(Color::Green)
@@ -175,7 +175,7 @@ fn draw_menu(f: &mut Frame, focus: usize, area: Rect) {
     let pop = centered_rect(30, 8, area);
     f.render_widget(Clear, pop);
     let block = Block::bordered()
-        .title(" Меню ")
+        .title(" Menu ")
         .border_style(Color::Yellow);
     let inner = block.inner(pop);
     f.render_widget(block, pop);
@@ -195,7 +195,7 @@ fn draw_menu(f: &mut Frame, focus: usize, area: Rect) {
     }
     lines.push(Line::from(""));
     lines.push(Line::styled(
-        " ↑↓ выбор · Enter ок · Esc отмена",
+        " ↑↓ select · Enter ok · Esc cancel",
         Style::new().fg(Color::DarkGray),
     ));
     f.render_widget(Paragraph::new(lines), inner);
@@ -205,7 +205,7 @@ fn draw_format(f: &mut Frame, focus: usize, area: Rect) {
     let pop = centered_rect(36, 6, area);
     f.render_widget(Clear, pop);
     let block = Block::bordered()
-        .title(" Формат сохранения ")
+        .title(" Save format ")
         .border_style(Color::Yellow);
     let inner = block.inner(pop);
     f.render_widget(block, pop);
@@ -225,7 +225,7 @@ fn draw_format(f: &mut Frame, focus: usize, area: Rect) {
     }
     lines.push(Line::from(""));
     lines.push(Line::styled(
-        " ↑↓ выбор · Enter сохранить · Esc назад",
+        " ↑↓ select · Enter save · Esc back",
         Style::new().fg(Color::DarkGray),
     ));
     f.render_widget(Paragraph::new(lines), inner);
@@ -233,13 +233,13 @@ fn draw_format(f: &mut Frame, focus: usize, area: Rect) {
 
 fn draw_name_input(f: &mut Frame, app: &App, purpose: Purpose, area: Rect) {
     let action = match purpose {
-        Purpose::Save => "сохранить",
-        Purpose::Load => "загрузить",
+        Purpose::Save => "save",
+        Purpose::Load => "load",
     };
     let pop = centered_rect(52, 5, area);
     f.render_widget(Clear, pop);
     let block = Block::bordered()
-        .title(format!(" Имя файла (Enter — {action}, Esc — отмена) "))
+        .title(format!(" Filename (Enter — {action}, Esc — cancel) "))
         .border_style(Color::Yellow);
     let inner = block.inner(pop);
     f.render_widget(block, pop);
@@ -260,7 +260,7 @@ fn draw_color_input(f: &mut Frame, app: &mut App, area: Rect) {
     let pop = centered_rect(44, 5 + visible as u16, area);
     f.render_widget(Clear, pop);
     let block = Block::bordered()
-        .title(" Цвет RGB (255,128,0 или #ff8000) ")
+        .title(" RGB color (255,128,0 or #ff8000) ")
         .border_style(app.color.to_ratatui());
     let inner = block.inner(pop);
     f.render_widget(block, pop);
@@ -281,16 +281,16 @@ fn draw_color_input(f: &mut Frame, app: &mut App, area: Rect) {
             Some(rgb) => Line::from(vec![
                 Span::styled("██", Style::new().fg(rgb.to_ratatui())),
                 Span::styled(
-                    format!(" {} · Enter применить", rgb.hex()),
+                    format!(" {} · Enter apply", rgb.hex()),
                     Style::new().fg(Color::Green),
                 ),
             ]),
             None if app.color_input.value().is_empty() => Line::styled(
-                format!("текущий: {} · Enter применить", app.color.hex()),
+                format!("current: {} · Enter apply", app.color.hex()),
                 Style::new().fg(Color::DarkGray),
             ),
             None => Line::styled(
-                "× не похоже на цвет: 255,128,0 или #ff8000",
+                "× not an RGB color: 255,128,0 or #ff8000",
                 Style::new().fg(Color::Red),
             ),
         },
@@ -330,7 +330,7 @@ fn draw_color_input(f: &mut Frame, app: &mut App, area: Rect) {
     }
 
     lines.push(Line::styled(
-        "↑↓ палитра · Enter ок · Esc отмена",
+        "↑↓ palette · Enter ok · Esc cancel",
         Style::new().fg(Color::DarkGray),
     ));
     f.render_widget(Paragraph::new(lines), inner);
@@ -341,7 +341,7 @@ fn draw_padding(f: &mut Frame, app: &App, side: usize, draft: Padding, area: Rec
     let pop = centered_rect(44, 8, area);
     f.render_widget(Clear, pop);
     let block = Block::bordered()
-        .title(" Паддинг сохранения ")
+        .title(" Save padding ")
         .border_style(Color::Yellow);
     let inner = block.inner(pop);
     f.render_widget(block, pop);
@@ -362,11 +362,11 @@ fn draw_padding(f: &mut Frame, app: &App, side: usize, draft: Padding, area: Rec
     let (w, h) = app.sheet.padded_size(&draft);
     lines.push(Line::from(""));
     lines.push(Line::styled(
-        format!("итоговый размер: {w}×{h}"),
+        format!("resulting size: {w}×{h}"),
         Style::new().fg(Color::Green),
     ));
     lines.push(Line::styled(
-        "↑↓ сторона · ←→ значение · Enter ок · Esc отмена",
+        "↑↓ side · ←→ value · Enter ok · Esc cancel",
         Style::new().fg(Color::DarkGray),
     ));
     f.render_widget(Paragraph::new(lines), inner);
